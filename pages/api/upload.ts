@@ -51,8 +51,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const docsDir = path.join(process.cwd(), 'docs');
     await fs.mkdir(docsDir, { recursive: true });
 
-    const destPath = path.join(docsDir, path.basename(uploaded.filepath));
-    await fs.copyFile(uploaded.filepath, destPath);
+    // `formidable` versions expose the temporary file path as either `filepath` (v3) or `path` (v2)
+    const tempPath: string | undefined = uploaded.filepath ?? uploaded.path;
+    if (!tempPath) {
+      return res.status(500).json({ error: 'Unable to locate uploaded file on server' });
+    }
+    const destPath = path.join(docsDir, path.basename(tempPath));
+    await fs.copyFile(tempPath, destPath);
 
     // Run ingestion – this will re‑ingest all PDFs including the newly uploaded one
     await ingestRun();
