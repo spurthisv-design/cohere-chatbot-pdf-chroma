@@ -239,13 +239,14 @@ export default function Home() {
                 <form onSubmit={handleSubmit}>
                   {/* PDF upload input */}
                   <div className="mb-2">
-                    <input
-                      type="file"
-                      accept=".pdf"
-                      disabled={uploading}
-                      onChange={handleUpload}
-                      className="border rounded p-1"
-                    />
+                  <input
+                    type="file"
+                    name="file" // crucial for formidable to expose as files.file
+                    accept=".pdf"
+                    disabled={uploading}
+                    onChange={handleUpload}
+                    className="border rounded p-1"
+                  />
                     {uploading && <span className="ml-2">Uploading...</span>}
                   </div>
                   <textarea
