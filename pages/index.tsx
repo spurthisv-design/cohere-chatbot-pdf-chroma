@@ -16,6 +16,7 @@ import {
 export default function Home() {
   const [query, setQuery] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
+  const [uploading, setUploading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [messageState, setMessageState] = useState<{
     messages: Message[];
@@ -108,6 +109,32 @@ export default function Home() {
       setLoading(false);
       setError('An error occurred while fetching the data. Please try again.');
       console.log('error', error);
+    }
+  }
+
+  // Handle PDF upload
+  async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(data.error || 'Upload failed');
+      } else {
+        // Optionally show a success message
+        console.log(data.message);
+      }
+    } catch (err) {
+      setError('An error occurred during upload');
+    } finally {
+      setUploading(false);
     }
   }
 
@@ -210,6 +237,17 @@ export default function Home() {
             <div className={styles.center}>
               <div className={styles.cloudform}>
                 <form onSubmit={handleSubmit}>
+                  {/* PDF upload input */}
+                  <div className="mb-2">
+                    <input
+                      type="file"
+                      accept=".pdf"
+                      disabled={uploading}
+                      onChange={handleUpload}
+                      className="border rounded p-1"
+                    />
+                    {uploading && <span className="ml-2">Uploading...</span>}
+                  </div>
                   <textarea
                     disabled={loading}
                     onKeyDown={handleEnter}

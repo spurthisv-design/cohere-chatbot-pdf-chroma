@@ -21,6 +21,7 @@
     "@microsoft/fetch-event-source": "^2.0.1",
     "@radix-ui/react-accordion": "^1.2.13",
     "chromadb": "^3.4.3",
+    "formidable": "^3.5.1",
     "clsx": "^2.1.1",
     "cohere": "^1.1.1",
     "cohere-ai": "^8.0.0",
